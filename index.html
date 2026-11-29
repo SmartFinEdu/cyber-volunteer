@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Щит України: Кібербезпека, Волонтерство, ЗСУ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        shield: {
+                            50: '#EFF6FF',
+                            100: '#DBEAFE',
+                            500: '#2563EB',
+                            600: '#1D4ED8',
+                            800: '#1E3A8A',
+                            900: '#0F172A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+        }
+
+        /* Плавна поява контенту */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Пульсація для значка успіху */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.35s ease-out forwards;
+        }
+
+        /* Кастомний скролбар */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+        /* Ефект для інтерактивних карток */
+        .interactive-card {
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .interactive-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.14);
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Спливаюче повідомлення (Toast) замість alert() -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Шапка сайту -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm py-3 px-4 md:px-6 shrink-0 z-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-2xl md:text-3xl shadow-md">
+                    🛡️
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg md:text-2xl font-black text-slate-900 tracking-tight leading-tight">
+                        Щит України: <span class="text-blue-600">Кібербезпека, Волонтерство, ЗСУ</span>
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-500 font-medium">Інтерактивна виховна година • 30 листопада – 6 грудня</p>
+                </div>
+            </div>
+
+            <!-- Лічильники прогресу -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-amber-50 text-amber-800 px-3 py-1.5 md:px-4 md:py-2 rounded-2xl font-bold text-sm md:text-base border-2 border-amber-200 shadow-sm flex items-center gap-1.5">
+                    <span>⚡</span>
+                    <span>Челенджі: <span id="challenges-display">0</span>/7</span>
+                </div>
+                <div class="bg-blue-50 text-blue-800 px-3 py-1.5 md:px-4 md:py-2 rounded-2xl font-bold text-sm md:text-base border-2 border-blue-200 shadow-sm flex items-center gap-1.5">
+                    <span>🏆</span>
+                    <span>Вікторина: <span id="score-display">0</span>/12</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основний макет -->
+    <div class="max-w-7xl mx-auto w-full flex-grow flex flex-col md:flex-row gap-3 md:gap-6 p-3 md:p-6 overflow-hidden">
+        
+        <!-- Бічна навігація (горизонтальна на мобільних, вертикальна на ПК) -->
+        <aside class="w-full md:w-1/3 lg:w-1/4 shrink-0 overflow-x-auto md:overflow-y-auto bg-white rounded-3xl shadow-sm border-2 border-slate-100 p-2.5 md:p-4 flex flex-row md:flex-col gap-2" id="nav-container">
+            <!-- Кнопки навігації рендеряться через JS -->
+        </aside>
+
+        <!-- Область основного контенту -->
+        <main class="w-full md:w-2/3 lg:w-3/4 bg-white rounded-3xl shadow-sm border-2 border-slate-100 p-4 sm:p-6 md:p-9 overflow-y-auto relative" id="content-area">
+            <!-- Динамічний контент рендериться через JS -->
+        </main>
+    </div>
+
+    <script>
+        // =========================================================================
+        // ГЛОБАЛЬНИЙ СТАН ДОДАТКУ (зберігається при перемиканні вкладок)
+        // =========================================================================
+        let activeBlockId = 1;
+        let score = 0;
+        const completedChallenges = new Set(); // c1..c7
+        const answeredQuizzes = new Map();     // quizId -> { selectedIdx, isCorrect, reason }
+
+        // Стан Челенджу 1: Краш-тест пароля
+        let savedPasswordInput = "";
+
+        // Стан Челенджу 2: Фішинг-детектор (Кіберпонеділок)
+        const phishingCases = [
+            {
+                sender: "SMS від «Shop-Mega-Sale»",
+                text: "«Тільки сьогодні у Кіберпонеділок! Новий смартфон за 999 грн! Перейди за посиланням http://super-prize-ua.xyz та введи дані картки з CVV-кодом!»",
+                isSafe: false,
+                explanation: "Це класичний фішинг! Підозрілий домен, нереальна знижка і вимога ввести CVV-код."
+            },
+            {
+                sender: "Повідомлення у Telegram від знайомого",
+                text: "«Привіт! Проголосуй, будь ласка, за мою племінницю в конкурсі малюнків, ось посилання. Там треба просто ввести номер телефону і код із SMS».",
+                isSafe: false,
+                explanation: "Акаунт знайомого зламали! Введення коду з SMS на сторонньому сайті віддає шахраям доступ до твого Telegram."
+            },
+            {
+                sender: "Офіційний сайт інтернет-магазину",
+                text: "Адреса починається з https://, правильна назва бренду без помилок, оплата через захищений сервіс Apple Pay / Google Pay або післяплатою.",
+                isSafe: true,
+                explanation: "Безпечно! Перевірена адреса, захищене з’єднання та безпечні способи оплати."
+            },
+            {
+                sender: "Дзвінок від «Служби безпеки банку»",
+                text: "«З вашої картки щойно намагалися списати гроші. Терміново продиктуйте 4-значний код із SMS, щоб ми заблокували операцію!»",
+                isSafe: false,
+                explanation: "Шахраї! Справжні працівники банку ніколи не питають PIN-код, CVV або коди підтвердження з SMS."
+            },
+            {
+                sender: "Сповіщення у додатку налаштувань",
+                text: "«Увімкніть двофакторну автентифікацію (2FA), щоб захистити ваш обліковий запис від несанкціонованого входу».",
+                isSafe: true,
+                explanation: "Це корисна і безпечна функція! 2FA — один із найнадійніших елементів цифрового щита."
+            }
+        ];
+        let phishingIndex = 0;
+        let phishingScore = 0;
+        let phishingFinished = false;
+        let phishingLastFeedback = "";
+
+        // Стан Челенджу 3: Детектор волонтерських зборів
+        const donationChecks = {
+            d1: null, // false (scam)
+            d2: null, // true (real)
+            d3: null  // false (scam)
+        };
+
+        // Стан Челенджу 4: Збери посилку на фронт
+        const parcelItems = [
+            { id: 'p1', icon: '🔋', name: 'Повербанк', useful: true, note: 'Зв’язок і заряджені гаджети критично важливі!' },
+            { id: 'p2', icon: '🔥', name: 'Хімічні грілки', useful: true, note: 'Незамінна річ взимку на позиціях.' },
+            { id: 'p3', icon: '🫙', name: 'Скляна банка варення', useful: false, note: 'Скло легко б’ється при транспортуванні й псує всю посилку!' },
+            { id: 'p4', icon: '🍫', name: 'Енергетичні батончики', useful: true, note: 'Швидке та зручне джерело енергії.' },
+            { id: 'p5', icon: '🧦', name: 'Теплі термошкарпетки', useful: true, note: 'Здоров’я та тепло ніг — запорука боєздатності.' },
+            { id: 'p6', icon: '🎆', name: 'Бенгальські вогні', useful: false, note: 'На позиціях це небезпечно та демаскує військових.' },
+            { id: 'p7', icon: '🧻', name: 'Вологі серветки', useful: true, note: 'Дуже потрібні в польових умовах для гігієни.' },
+            { id: 'p8', icon: '💌', name: 'Дитячі малюнки й листи', useful: true, note: 'Найсильніша моральна підтримка та оберіг для воїнів!' },
+            { id: 'p9', icon: '🥛', name: 'Швидкопсувні тістечка', useful: false, note: 'Зіпсуються в дорозі ще до того, як доїдуть до бійців.' }
+        ];
+        const selectedParcelIds = new Set();
+
+        // Стан Челенджу 5: Радар інфогігієни (ЗСУ)
+        const radarCases = [
+            { text: "Відео роботи української ППО та місце вильоту ракети під час тривоги", canPost: false, reason: "Категорично заборонено! Це допомагає ворогу вирахувати позиції наших захисників неба." },
+            { text: "Репост офіційного збору на дрони від перевіреного волонтерського фонду", canPost: true, reason: "Можна і варто! Так ти допомагаєш швидше закрити потреби військових." },
+            { text: "Фото колони української військової техніки, яка їде трасою біля твого міста", canPost: false, reason: "Заборонено! Переміщення техніки — це військова таємниця." },
+            { text: "Офіційне привітання з Днем ЗСУ та власний малюнок на підтримку воїнів", canPost: true, reason: "Звісно можна! Це підтримує бойовий дух наших захисників." },
+            { text: "Точна адреса й фото будівлі одразу після «прильоту» до офіційних повідомлень", canPost: false, reason: "Заборонено! Ворог використовує такі фото для коригування повторних ударів." }
+        ];
+        let radarIndex = 0;
+        let radarScore = 0;
+        let radarFinished = false;
+        let radarLastFeedback = "";
+
+        // Стан Челенджу 6: Слово-шифр (НЕЗЛАМНІСТЬ)
+        const targetWord = "НЕЗЛАМНІСТЬ";
+        const scrambledLetters = ['М', 'Н', 'І', 'З', 'Ь', 'Е', 'С', 'А', 'Т', 'Н', 'Л'];
+        let currentScramble = "";
+        let usedScrambleIndices = [];
+        let scrambleSolved = false;
+
+        // Стан Челенджу 7: Стіна подяки (Листівки)
+        const postcards = [
+            {
+                recipient: "Воїнам ЗСУ",
+                badge: "🇺🇦",
+                author: "Олена, 8-А",
+                text: "Дякуємо за кожен новий ранок і можливість навчатися! Повертайтеся живими та з Перемогою!"
+            },
+            {
+                recipient: "Українським волонтерам",
+                badge: "🤝",
+                author: "Максим, 7-Б",
+                text: "Ваша невтомна праця і добрі серця надихають кожного з нас допомагати іншим!"
+            }
+        ];
+
+        // =========================================================================
+        // ДОПОМІЖНІ ФУНКЦІЇ (Сповіщення, прогрес, копіювання)
+        // =========================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-600 text-white border-emerald-400'
+                : type === 'warning'
+                ? 'bg-amber-500 text-slate-950 border-amber-300'
+                : 'bg-blue-600 text-white border-blue-400';
+
+            toast.className = `px-5 py-3 rounded-2xl border-2 shadow-xl font-bold text-sm md:text-base pop-in pointer-events-auto max-w-xs sm:max-w-sm ${colors}`;
+            toast.innerHTML = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        function markChallengeComplete(challengeId, title) {
+            if (!completedChallenges.has(challengeId)) {
+                completedChallenges.add(challengeId);
+                document.getElementById('challenges-display').innerText = completedChallenges.size;
+                renderNav();
+                showToast(`⚡ Челендж виконано: «${title}»!`, 'success');
+            }
+        }
+
+        function copyTextFallback(text) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('📋 Текст листівки скопійовано! Можеш надіслати його в чат класу.', 'info');
+            } catch (err) {
+                showToast('Не вдалося скопіювати текст автоматично.', 'warning');
+            }
+        }
+
+        // =========================================================================
+        // ОПИС БЛОКІВ (ВКЛАДОК)
+        // =========================================================================
+        const blocks = [
+            {
+                id: 1,
+                title: "1. Цифровий щит",
+                subtitle: "30 листопада",
+                icon: "🛡️",
+                challenges: ['c1', 'c2'],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold uppercase tracking-wider">30 листопада</span>
+                            <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider">День захисту інформації та Кіберпонеділок</span>
+                        </div>
+                        <h2 class="text-2xl md:text-4xl font-black text-slate-900 mb-5 flex items-center gap-3">
+                            🛡️ Мій цифровий щит: як захистити себе в мережі
+                        </h2>
+
+                        <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 md:p-7 rounded-3xl border-2 border-blue-100 mb-8 shadow-sm">
+                            <p class="text-base md:text-lg text-slate-700 leading-relaxed mb-3">
+                                Щороку <b>30 листопада</b> світ відзначає <b>Міжнародний день захисту інформації</b>. Цьогоріч на цю ж дату припадає <b>Кіберпонеділок</b> — день шалених онлайн-знижок, коли активізуються не лише покупці, а й інтернет-шахраї.
+                            </p>
+                            <p class="text-base md:text-lg text-slate-700 leading-relaxed">
+                                В умовах сучасної війни кіберпростір — це теж поле бою. Захищаючи свої паролі, соцмережі та гаманець, кожен із нас стає частиною <b>цифрового щита України</b>.
+                            </p>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 1: Краш-тест пароля -->
+                        <div class="bg-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-blue-500 shadow-xl mb-8">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-blue-300">🔐 Челендж 1: Краш-тест пароля</h3>
+                                <span id="c1-badge" class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c1') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-400'}">
+                                    ${completedChallenges.has('c1') ? '✅ Виконано' : 'У процесі'}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-slate-300 mb-5">
+                                Придумай <b>тестовий</b> супернадійний пароль (не вводь свій справжній!) так, щоб загорілися всі 5 індикаторів захисту:
+                            </p>
+
+                            <div class="max-w-xl mx-auto">
+                                <input type="text" id="password-tester" value="${savedPasswordInput.replace(/"/g, '&quot;')}" oninput="evaluatePassword(this.value)"
+                                    placeholder="Наприклад: Shchyt_UA#2026!"
+                                    class="w-full px-5 py-4 rounded-2xl bg-slate-800 border-2 border-slate-600 text-white font-mono text-lg md:text-xl focus:outline-none focus:border-blue-400 mb-4" />
+
+                                <!-- Шкала міцності -->
+                                <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden mb-2 border border-slate-700">
+                                    <div id="pw-bar" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <div class="flex justify-between text-sm font-bold mb-5">
+                                    <span id="pw-level" class="text-slate-400">Введи пароль для перевірки</span>
+                                    <span id="pw-time" class="text-amber-300"></span>
+                                </div>
+
+                                <!-- Критерії -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm font-semibold">
+                                    <div id="crit-len" class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-400">⚪ Мінімум 10 символів</div>
+                                    <div id="crit-upper" class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-400">⚪ Великі літери (A–Z)</div>
+                                    <div id="crit-lower" class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-400">⚪ Малі літери (a–z)</div>
+                                    <div id="crit-num" class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-400">⚪ Цифри (0–9)</div>
+                                    <div id="crit-sym" class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-400 sm:col-span-2">⚪ Спецсимволи (! @ # $ % _ *)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 2: Фішинг-детектор -->
+                        <div class="bg-gradient-to-br from-indigo-950 to-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-amber-400 shadow-xl">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-amber-300">🎣 Челендж 2: Фішинг-детектор (Кіберпонеділок)</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c2') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c2') ? '✅ Виконано' : `Кейс ${Math.min(phishingIndex + 1, phishingCases.length)} з ${phishingCases.length}`}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-indigo-200 mb-5">Проаналізуй ситуацію в мережі: це <b>безпечно</b> чи <b>шахрайська пастка (фішинг)</b>?</p>
+
+                            <div id="phishing-box">
+                                ${renderPhishingInner()}
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                title: "2. Волонтерство",
+                subtitle: "5 грудня",
+                icon: "🤝",
+                challenges: ['c3', 'c4'],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wider">5 грудня</span>
+                            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase tracking-wider">Міжнародний день волонтера</span>
+                        </div>
+                        <h2 class="text-2xl md:text-4xl font-black text-slate-900 mb-5 flex items-center gap-3">
+                            🤝 Суперсила без плащів: українське волонтерство
+                        </h2>
+
+                        <div class="grid md:grid-cols-2 gap-5 mb-8">
+                            <div class="bg-amber-50 p-6 rounded-3xl border-2 border-amber-200 shadow-sm">
+                                <h3 class="text-xl font-black text-amber-900 mb-2">💛 Що таке волонтерство?</h3>
+                                <p class="text-slate-700 leading-relaxed">
+                                    Волонтери — це люди, які добровільно віддають свій час, таланти й ресурси заради допомоги іншим. В Україні волонтерський рух став потужним тилом для армії, переселенців, літніх людей і тварин.
+                                </p>
+                            </div>
+                            <div class="bg-blue-50 p-6 rounded-3xl border-2 border-blue-200 shadow-sm">
+                                <h3 class="text-xl font-black text-blue-900 mb-2">🔎 Кібербезпека + Благодійність</h3>
+                                <p class="text-slate-700 leading-relaxed">
+                                    На жаль, шахраї часто створюють фейкові збори, копіюючи фото справжніх військових чи притулків. Тому <b>допомагати потрібно не лише серцем, а й розумом</b> — завжди перевіряючи джерело!
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 3: Детектор зборів -->
+                        <div class="bg-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-emerald-500 shadow-xl mb-8">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-emerald-300">🕵️ Челендж 3: Перевір благодійний збір</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c3') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c3') ? '✅ Виконано' : 'Перевір усі 3 оголошення'}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-slate-300 mb-6">Оціни кожен пост у соцмережах: чи можна довіряти цьому збору?</p>
+
+                            <div class="space-y-4">
+                                ${renderDonationCard('d1', 'Пост №1 • Невідомий акаунт @help_fast_991',
+                                    '«ТЕРМІНОВО!! Потрібно 50 000 грн до вечора! Фото взято з інтернету, звітів не буде, бо немає часу. Скидайте на картку незнайомої людини, коментарі закриті!»',
+                                    false,
+                                    'Правильно! Це ознаки шахрайства: штучний поспіх, відсутність звітів, чужі фото та закриті коментарі.'
+                                )}
+                                ${renderDonationCard('d2', 'Пост №2 • Офіційна сторінка фонду / знайомий волонтер',
+                                    '«Збираємо на зарядну станцію для 116-ї бригади. Є відкрита банка, офіційний запит від підрозділу, а в попередніх дописах — фото- та відеозвіти з переданою технікою».',
+                                    true,
+                                    'Точно! Прозорість, історія попередніх звітів і верифікований збір — головні ознаки надійності.'
+                                )}
+                                ${renderDonationCard('d3', 'Пост №3 • Приватне повідомлення від незнайомця',
+                                    '«Привіт, я волонтер, збираю на ліки. Щоб задонатити, перейди за посиланням і авторизуйся через свій інтернет-банкінг, ввівши логін та пароль».',
+                                    false,
+                                    'Молодець! Це фішингова атака. Для донату ніколи не потрібно вводити пароль від свого банкінгу на сторонніх сайтах.'
+                                )}
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 4: Збери волонтерську посилку -->
+                        <div class="bg-amber-950 text-white p-5 md:p-8 rounded-3xl border-4 border-amber-500 shadow-xl">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-amber-300">📦 Челендж 4: Збери волонтерську посилку на фронт</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c4') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-amber-900 text-amber-200'}">
+                                    ${completedChallenges.has('c4') ? '✅ Зібрано (6/6)' : `Обрано корисних: ${selectedParcelIds.size}/6`}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-amber-100 mb-6">
+                                Клас готує коробку підтримки до 6 грудня. Обери <b>6 справді корисних та безпечних речей</b>, які варто покласти в посилку!
+                            </p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
+                                ${parcelItems.map(item => {
+                                    const isPicked = selectedParcelIds.has(item.id);
+                                    return `
+                                        <button onclick="toggleParcelItem('${item.id}')"
+                                            class="p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 font-bold ${
+                                                isPicked
+                                                ? 'bg-emerald-700 border-emerald-400 text-white shadow-md scale-[1.01]'
+                                                : 'bg-amber-900/70 border-amber-800 hover:border-amber-400 text-amber-50'
+                                            }">
+                                            <span class="text-3xl shrink-0">${item.icon}</span>
+                                            <span class="text-sm md:text-base leading-tight">${item.name}</span>
+                                            <span class="ml-auto text-lg">${isPicked ? '✅' : '➕'}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            <div id="parcel-feedback" class="${selectedParcelIds.size === 6 ? '' : 'hidden'} p-4 rounded-2xl bg-emerald-900/80 border-2 border-emerald-400 text-emerald-100 font-bold text-center">
+                                🎉 Ідеальна посилка готова до відправки! Кожна річ у ній принесе реальну користь і тепло нашим воїнам.
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                title: "3. День ЗСУ",
+                subtitle: "6 грудня",
+                icon: "🇺🇦",
+                challenges: ['c5', 'c6'],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-extrabold uppercase tracking-wider">6 грудня</span>
+                            <span class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-900 text-xs font-extrabold uppercase tracking-wider">День Збройних Сил України</span>
+                        </div>
+                        <h2 class="text-2xl md:text-4xl font-black text-slate-900 mb-5 flex items-center gap-3">
+                            🇺🇦 Незламний щит держави: пишаємося ЗСУ
+                        </h2>
+
+                        <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6 md:p-8 rounded-3xl shadow-lg mb-8">
+                            <p class="text-base md:text-xl leading-relaxed font-medium mb-3">
+                                <b>6 грудня</b> Україна відзначає <b>День Збройних Сил України</b> — свято мужності, честі та незламності. Саме цього дня у 1991 році було ухвалено закон «Про Збройні Сили України».
+                            </p>
+                            <p class="text-sm md:text-base text-blue-100">
+                                Сьогодні наші захисники й захисниці тримають небо, землю й море, а ми в тилу допомагаємо їм волонтерством, навчанням та суворою <b>інформаційною дисципліною</b>.
+                            </p>
+                        </div>
+
+                        <!-- Інтерактивні картки родів військ -->
+                        <div class="bg-slate-50 p-5 md:p-7 rounded-3xl border-2 border-slate-200 mb-8">
+                            <h3 class="font-black text-xl md:text-2xl text-slate-800 mb-2 text-center">🎖️ Пізнай сили оборони України</h3>
+                            <p class="text-sm md:text-base text-slate-500 text-center mb-5">Натисни на кожну картку, щоб відкрити цікавий факт:</p>
+
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                ${generateFactCard('f1', '✈️ Повітряні Сили', 'Захищають українське небо від ракет і дронів. Разом із радіотехнічними військами (день яких відзначають 30 листопада!) вони цілодобово сканують простір на сотні кілометрів.')}
+                                ${generateFactCard('f2', '🛡️ Сухопутні війська', 'Найчисленніший вид ЗСУ — основа нашої оборони на землі: піхота, танкові, механізовані, ракетні війська та артилерія.')}
+                                ${generateFactCard('f3', '⚓ Військово-Морські Сили', 'Охороняють морські рубежі України. Завдяки інноваційним українським морським дронам наші воїни змінили хід сучасної морської війни.')}
+                                ${generateFactCard('f4', '🦅 ДШВ та ССО', 'Десантно-штурмові війська та Сили спеціальних операцій — елітні підрозділи, які виконують найскладніші завдання за принципом «Завжди перші» та «Іду на ви!».')}
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 5: Радар інфогігієни -->
+                        <div class="bg-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-sky-500 shadow-xl mb-8">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-sky-300">📡 Челендж 5: Радар інформаційної безпеки</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c5') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c5') ? '✅ Виконано' : `Ситуація ${Math.min(radarIndex + 1, radarCases.length)} з ${radarCases.length}`}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-slate-300 mb-5">
+                                Твій смартфон може або допомогти, або нашкодити ЗСУ. Визнач: це <b>можна публікувати в мережі</b> чи <b>суворо заборонено</b>?
+                            </p>
+
+                            <div id="radar-box">
+                                ${renderRadarInner()}
+                            </div>
+                        </div>
+
+                        <!-- ЧЕЛЕНДЖ 6: Слово-шифр -->
+                        <div class="bg-gradient-to-br from-blue-950 to-slate-900 text-white p-5 md:p-8 rounded-3xl border-4 border-yellow-400 shadow-xl text-center">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                                <h3 class="font-black text-xl md:text-2xl text-yellow-300">🧩 Челендж 6: Код нашої перемоги</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c6') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c6') ? '✅ Розшифровано' : '11 літер'}
+                                </span>
+                            </div>
+                            <p class="text-sm md:text-base text-blue-200 mb-6">
+                                Збери з переплутаних літер ключову рису українських воїнів, волонтерів та всього нашого народу:
+                            </p>
+
+                            <div class="flex justify-center mb-6 overflow-x-auto py-2">
+                                <div id="scramble-disp" class="text-xl sm:text-3xl font-black tracking-[0.2em] text-yellow-300 bg-slate-950 py-4 px-5 rounded-2xl shadow-inner border-2 border-blue-800 whitespace-nowrap">
+                                    ${currentScramble.padEnd(targetWord.length, '_').split('').join(' ')}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap justify-center gap-2 md:gap-2.5 mb-5 max-w-xl mx-auto" id="scramble-btns">
+                                ${scrambledLetters.map((letter, idx) => {
+                                    const isUsed = usedScrambleIndices.includes(idx);
+                                    return `
+                                        <button onclick="clickScrambleLetter(${idx}, '${letter}')"
+                                            ${isUsed || scrambleSolved ? 'disabled' : ''}
+                                            class="w-11 h-12 md:w-13 md:h-13 rounded-xl text-xl md:text-2xl font-black transition ${
+                                                isUsed
+                                                ? 'bg-slate-700 text-slate-500 opacity-35 cursor-not-allowed'
+                                                : 'bg-blue-600 hover:bg-blue-500 text-white shadow-[0_4px_0_#1E3A8A] active:translate-y-1 active:shadow-none'
+                                            }">
+                                            ${letter}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            ${!scrambleSolved ? `<button onclick="resetScramble()" class="text-yellow-300 underline hover:text-white text-sm md:text-base font-semibold">🔄 Скинути літери</button>` : ''}
+
+                            <div id="scramble-result" class="${currentScramble.length === targetWord.length ? '' : 'hidden'} mt-5 text-lg md:text-xl font-bold ${scrambleSolved ? 'text-emerald-300' : 'text-rose-400'}">
+                                ${scrambleSolved
+                                    ? '🇺🇦 Блискуче! НЕЗЛАМНІСТЬ — це сила, яка об’єднує наш фронт і тил!'
+                                    : '❌ Поки що вийшло інше слово. Натисни «Скинути літери» і спробуй ще раз!'}
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                title: "4. Стіна подяки",
+                subtitle: "Конструктор",
+                icon: "💛",
+                challenges: ['c7'],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <h2 class="text-2xl md:text-4xl font-black text-slate-900 mb-4 flex items-center gap-3">
+                            💛 Стіна вдячності захисникам і волонтерам
+                        </h2>
+                        <p class="text-base md:text-lg text-slate-600 mb-6">
+                            Напередодні <b>5 та 6 грудня</b> створи теплу онлайн-листівку для наших воїнів або волонтерів. Її можна додати на спільну дошку класу або скопіювати й надіслати в шкільний чат!
+                        </p>
+
+                        <!-- ЧЕЛЕНДЖ 7: Конструктор листівки -->
+                        <div class="bg-gradient-to-br from-blue-900 via-slate-900 to-indigo-950 text-white p-5 md:p-8 rounded-3xl border-4 border-yellow-400 shadow-xl mb-8">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-5">
+                                <h3 class="font-black text-xl md:text-2xl text-yellow-300">✍️ Челендж 7: Створи листівку підтримки</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold ${completedChallenges.has('c7') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                                    ${completedChallenges.has('c7') ? '✅ Листівку створено' : 'Додай свою листівку'}
+                                </span>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-blue-200 mb-1.5">Кому адресовано:</label>
+                                    <select id="card-recipient" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white font-semibold focus:outline-none focus:border-yellow-400">
+                                        <option value="Воїнам ЗСУ">🇺🇦 Воїнам Збройних Сил України</option>
+                                        <option value="Українським волонтерам">🤝 Українським волонтерам</option>
+                                        <option value="Захисникам неба (ППО)">✈️ Захисникам українського неба</option>
+                                        <option value="Бойовим медикам">🩺 Бойовим медикам</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-blue-200 mb-1.5">Твоє ім’я (або клас):</label>
+                                    <input type="text" id="card-author" placeholder="Наприклад: Андрій, 8-А"
+                                        class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white font-semibold focus:outline-none focus:border-yellow-400" />
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-bold text-blue-200 mb-1.5">Обери символ-оберіг:</label>
+                                <div class="flex flex-wrap gap-2" id="badge-picker">
+                                    ${['🇺🇦', '💛', '🛡️', '🕊️', '🌻', '⚡'].map((em, i) => `
+                                        <button type="button" onclick="selectCardBadge(this, '${em}')" data-badge="${em}"
+                                            class="badge-opt text-2xl px-3.5 py-2 rounded-xl border-2 transition ${i === 0 ? 'bg-blue-600 border-yellow-400 scale-105' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}">
+                                            ${em}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-bold text-blue-200 mb-1.5">Слова вдячності:</label>
+                                <textarea id="card-text" rows="3" placeholder="Напиши щире побажання..."
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 text-white font-medium focus:outline-none focus:border-yellow-400"></textarea>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <button type="button" onclick="fillTemplate('Дякуємо за мужність і захист України! Нехай береже вас янгол-охоронець!')" class="text-xs bg-slate-800 hover:bg-slate-700 text-blue-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">✨ Шаблон для ЗСУ</button>
+                                    <button type="button" onclick="fillTemplate('Дякуємо волонтерам за великі серця та щоденну допомогу! Разом ми непереможні!')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-200 px-3 py-1.5 rounded-lg border border-slate-700 transition">✨ Шаблон для волонтерів</button>
+                                </div>
+                            </div>
+
+                            <button onclick="addPostcard()" class="w-full sm:w-auto px-7 py-3.5 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-base md:text-lg rounded-2xl transition shadow-lg">
+                                📌 Опублікувати на стіну класу
+                            </button>
+                        </div>
+
+                        <!-- Стіна листівок -->
+                        <h3 class="font-black text-xl md:text-2xl text-slate-800 mb-4">📌 Листівки нашого класу (${postcards.length})</h3>
+                        <div class="grid sm:grid-cols-2 gap-4" id="postcards-wall">
+                            ${postcards.map((p, idx) => `
+                                <div class="bg-gradient-to-br from-blue-50 to-amber-50 p-5 rounded-3xl border-2 border-blue-200 shadow-sm flex flex-col justify-between fade-in">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 mb-3">
+                                            <span class="px-3 py-1 rounded-full bg-white text-blue-800 text-xs font-extrabold border border-blue-100">${p.recipient}</span>
+                                            <span class="text-2xl">${p.badge}</span>
+                                        </div>
+                                        <p class="text-slate-800 font-semibold text-base leading-relaxed mb-4">«${p.text}»</p>
+                                    </div>
+                                    <div class="flex items-center justify-between pt-3 border-t border-blue-200/60">
+                                        <span class="text-xs font-bold text-slate-500">— ${p.author}</span>
+                                        <button onclick="copyTextFallback('${(p.badge + ' ' + p.recipient + ': ' + p.text).replace(/'/g, "\\'")}')"
+                                            class="text-xs font-bold text-blue-600 hover:text-blue-800 underline">
+                                            Копіювати
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                title: "5. Вікторина",
+                subtitle: "12 запитань",
+                icon: "📝",
+                challenges: [],
+                render: () => `
+                    <div class="fade-in max-w-4xl mx-auto pb-8">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                            <div>
+                                <h2 class="text-2xl md:text-4xl font-black text-slate-900">📝 Підсумкова вікторина</h2>
+                                <p class="text-slate-500 font-medium mt-1">Кібербезпека • Волонтерство • ЗСУ</p>
+                            </div>
+                            <div class="bg-blue-600 text-white px-5 py-2.5 rounded-2xl font-black text-lg md:text-xl shadow-md">
+                                Рахунок: ${score}/12
+                            </div>
+                        </div>
+
+                        ${quizData.map(q => generateQuizHTML(q)).join('')}
+                    </div>
+                `
+            },
+            {
+                id: 6,
+                title: "6. Підсумок",
+                subtitle: "Твоє звання",
+                icon: "🏅",
+                challenges: [],
+                render: () => {
+                    const totalPoints = score + completedChallenges.size; // max 19
+                    let rank = "";
+                    let message = "";
+                    let cardStyle = "";
+                    let emoji = "";
+
+                    if (totalPoints <= 7) {
+                        rank = "Рекрут цифрової безпеки";
+                        message = "Гарний старт! Спробуй пройти всі 7 челенджів та відповісти на питання вікторини, щоб прокачати свій цифровий щит на максимум.";
+                        cardStyle = "bg-slate-100 border-slate-300 text-slate-800";
+                        emoji = "🌱";
+                    } else if (totalPoints <= 14) {
+                        rank = "Офіцер кіберзахисту та добра";
+                        message = "Чудовий результат! Ти впевнено розпізнаєш онлайн-шахраїв, знаєш, як перевіряти збори, і поважаєш правила інформаційної безпеки на підтримку ЗСУ.";
+                        cardStyle = "bg-blue-50 border-blue-300 text-blue-950";
+                        emoji = "🛡️";
+                    } else {
+                        rank = "Генерал незламності та кіберщита";
+                        message = "Блискуче! Ти пройшов майже всі випробування на відмінно. З такими відповідальними, розумними й небайдужими українцями наша країна справді непереможна!";
+                        cardStyle = "bg-gradient-to-br from-blue-50 to-amber-50 border-yellow-400 text-slate-900";
+                        emoji = "🇺🇦";
+                    }
+
+                    return `
+                        <div class="fade-in max-w-4xl mx-auto text-center py-4 md:py-8">
+                            <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-3">🏅 Підсумок виховної години</h2>
+                            <p class="text-lg md:text-xl font-bold text-blue-600 mb-8">Твоє звання: ${rank}</p>
+
+                            <div class="grid sm:grid-cols-2 gap-5 max-w-xl mx-auto mb-8">
+                                <div class="bg-amber-50 border-4 border-amber-300 rounded-3xl p-6 shadow-md">
+                                    <div class="text-sm font-extrabold uppercase text-amber-700 mb-1">⚡ Виконано челенджів</div>
+                                    <div class="text-5xl font-black text-amber-600">${completedChallenges.size}<span class="text-2xl text-amber-400">/7</span></div>
+                                </div>
+                                <div class="bg-blue-50 border-4 border-blue-300 rounded-3xl p-6 shadow-md">
+                                    <div class="text-sm font-extrabold uppercase text-blue-700 mb-1">🏆 Бали вікторини</div>
+                                    <div class="text-5xl font-black text-blue-600">${score}<span class="text-2xl text-blue-400">/12</span></div>
+                                </div>
+                            </div>
+
+                            <div class="p-6 md:p-8 rounded-3xl border-4 ${cardStyle} shadow-xl mb-8 max-w-2xl mx-auto">
+                                <div class="text-5xl mb-3">${emoji}</div>
+                                <p class="text-lg md:text-2xl font-bold leading-relaxed">${message}</p>
+                            </div>
+
+                            <!-- Пам'ятка дат -->
+                            <div class="bg-slate-900 text-white p-6 rounded-3xl max-w-2xl mx-auto mb-8 text-left shadow-lg">
+                                <h3 class="font-black text-lg text-yellow-300 mb-3 text-center">📅 Головні дати цього тижня:</h3>
+                                <ul class="space-y-2 text-sm md:text-base text-slate-200">
+                                    <li>🛡️ <b>30 листопада</b> — Міжнародний день захисту інформації та Кіберпонеділок.</li>
+                                    <li>🤝 <b>5 грудня</b> — Міжнародний день волонтера.</li>
+                                    <li>🇺🇦 <b>6 грудня</b> — День Збройних Сил України (та День Святого Миколая).</li>
+                                </ul>
+                            </div>
+
+                            <button onclick="resetAllAndRestart()" class="px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-black text-lg md:text-xl rounded-2xl transition shadow-xl hover:-translate-y-0.5">
+                                🔄 Пройти інтерактив ще раз
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        ];
+
+        // =========================================================================
+        // БАЗА ЗАПИТАНЬ ВІКТОРИНИ (12 запитань)
+        // =========================================================================
+        const quizData = [
+            {
+                id: 1,
+                title: "Питання 1 • Кібербезпека",
+                desc: "Що таке двофакторна автентифікація (2FA)?",
+                answers: [
+                    { text: "Вхід у свій акаунт із двох різних телефонів одночасно", correct: false, reason: "Ні, це просто мультипристрійний вхід." },
+                    { text: "Додатковий рівень захисту, коли крім пароля потрібен одноразовий код підтвердження", correct: true, reason: "Саме так! Навіть якщо шахрай дізнається пароль, без коду 2FA він не увійде в акаунт." },
+                    { text: "Використання однакового пароля для двох різних соцмереж", correct: false, reason: "Однакові паролі — це серйозна помилка безпеки!" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Питання 2 • Кіберпонеділок",
+                desc: "Як розпізнати шахрайський інтернет-магазин під час розпродажів у Кіберпонеділок?",
+                answers: [
+                    { text: "Нереально низька ціна (знижка 90%), помилки в адресі сайту та вимога 100% передоплати на особисту картку", correct: true, reason: "Правильно! Це головні червоні прапорці фішингових магазинів." },
+                    { text: "Наявність захищеного з’єднання https:// та реальних відгуків", correct: false, reason: "Це, навпаки, ознаки надійного сайту." },
+                    { text: "Можливість оплатити товар при отриманні на пошті", correct: false, reason: "Післяплата — один із найбезпечніших способів покупки." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Питання 3 • Захист даних",
+                desc: "Який із цих паролів є найнадійнішим?",
+                answers: [
+                    { text: "qwerty12345", correct: false, reason: "Цей пароль зламується за долю секунди." },
+                    { text: "Ivan2012", correct: false, reason: "Ім’я та рік народження легко вгадати з відкритих даних." },
+                    { text: "K!ber_Shchyt#26UA", correct: true, reason: "Блискуче! Довгий пароль із великих і малих літер, цифр та спецсимволів." }
+                ]
+            },
+            {
+                id: 4,
+                title: "Питання 4 • Соціальна інженерія",
+                desc: "Тобі в месенджер прийшло повідомлення від друга: «Терміново скинь гроші, я в біді!». Що робити насамперед?",
+                answers: [
+                    { text: "Одразу переказати гроші на вказану картку", correct: false, reason: "Акаунт друга могли зламати шахраї." },
+                    { text: "Зателефонувати другу голосом або поставити особисте питання, відповідь на яке знаєте лише ви двоє", correct: true, reason: "Абсолютно правильно! Перевірка через інший канал зв’язку рятує від шахраїв." },
+                    { text: "Переслати це повідомлення всім однокласникам", correct: false, reason: "Так ти лише пошириш шахрайство." }
+                ]
+            },
+            {
+                id: 5,
+                title: "Питання 5 • Волонтерство",
+                desc: "Коли у світі та Україні відзначають Міжнародний день волонтера?",
+                answers: [
+                    { text: "5 грудня", correct: true, reason: "Так! 5 грудня ми дякуємо всім, хто безкорисливо допомагає іншим." },
+                    { text: "30 листопада", correct: false, reason: "30 листопада — День захисту інформації." },
+                    { text: "14 жовтня", correct: false, reason: "Ця дата не є Днем волонтера." }
+                ]
+            },
+            {
+                id: 6,
+                title: "Питання 6 • Безпечна благодійність",
+                desc: "Яка головна ознака справжнього, надійного волонтерського збору?",
+                answers: [
+                    { text: "Відсутність будь-яких фото та коментарів під постом", correct: false, reason: "Навпаки, закритість і відсутність фактів викликають підозру." },
+                    { text: "Прозорість: відоме джерело, відкрита банка або реквізити фонду та регулярні звіти про витрати", correct: true, reason: "Точно! Відповідальні волонтери завжди публікують звіти." },
+                    { text: "Вимога ввести пароль від свого банківського додатку", correct: false, reason: "Це стовідсоткове шахрайство!" }
+                ]
+            },
+            {
+                id: 7,
+                title: "Питання 7 • Шкільне волонтерство",
+                desc: "Як підліток може долучитися до волонтерства вже сьогодні?",
+                answers: [
+                    { text: "Плести маскувальні сітки, робити окопні свічки, малювати листівки воїнам або допомагати притулкам для тварин", correct: true, reason: "Так! Навіть невеликі, але щирі добрі справи мають величезне значення." },
+                    { text: "Волонтером можна стати лише після 30 років", correct: false, reason: "Для добрих справ немає вікових обмежень." },
+                    { text: "Тільки якщо маєш мільйон гривень", correct: false, reason: "Час, турбота та ініціативність часто цінніші за великі кошти." }
+                ]
+            },
+            {
+                id: 8,
+                title: "Питання 8 • Посилка на фронт",
+                desc: "Що НЕ варто класти у волонтерську посилку для військових?",
+                answers: [
+                    { text: "Хімічні грілки та теплі шкарпетки", correct: false, reason: "Це дуже корисні речі взимку." },
+                    { text: "Скляні банки та продукти, що швидко псуються", correct: true, reason: "Правильно! Скло б’ється в дорозі, а швидкопсувні продукти можуть завдати шкоди." },
+                    { text: "Дитячі малюнки та енергетичні батончики", correct: false, reason: "Воїни дуже цінують таку підтримку." }
+                ]
+            },
+            {
+                id: 9,
+                title: "Питання 9 • День ЗСУ",
+                desc: "Коли в Україні відзначають День Збройних Сил України?",
+                answers: [
+                    { text: "6 грудня", correct: true, reason: "Саме так! 6 грудня 1991 року було прийнято закон «Про Збройні Сили України»." },
+                    { text: "24 серпня", correct: false, reason: "Це День Незалежності України." },
+                    { text: "1 грудня", correct: false, reason: "1 грудня — річниця Всеукраїнського референдуму 1991 року." }
+                ]
+            },
+            {
+                id: 10,
+                title: "Питання 10 • Інфогігієна під час війни",
+                desc: "Чому під час повітряної тривоги заборонено знімати й викладати в мережу роботу ППО?",
+                answers: [
+                    { text: "Бо відео вийде нечітким у темряві", correct: false, reason: "Причина набагато серйозніша — це питання життя і безпеки." },
+                    { text: "Бо це розкриває ворогу позиції наших захисників неба та допомагає коригувати удари", correct: true, reason: "Абсолютно точно! Тиша в інформаційному просторі рятує життя." },
+                    { text: "Бо соцмережі блокують усі нічні відео", correct: false, reason: "Ні, справа саме у військовій безпеці." }
+                ]
+            },
+            {
+                id: 11,
+                title: "Питання 11 • Роди військ",
+                desc: "Який підрозділ ЗСУ цілодобово захищає українське небо від ворожих ракет і дронів?",
+                answers: [
+                    { text: "Повітряні Сили ЗСУ", correct: true, reason: "Правильно! До них входять авіація, зенітні ракетні та радіотехнічні війська." },
+                    { text: "Військово-Морські Сили", correct: false, reason: "ВМС обороняють морські рубежі." },
+                    { text: "Танкові війська", correct: false, reason: "Це частина Сухопутних військ." }
+                ]
+            },
+            {
+                id: 12,
+                title: "Питання 12 • Єдність",
+                desc: "Що об’єднує кібербезпеку, волонтерство та Збройні Сили України?",
+                answers: [
+                    { text: "Це три складові єдиного щита, який захищає нашу державу, людей та майбутнє", correct: true, reason: "Блискуче! Сильна армія, активний тил і цифрова свідомість роблять Україну незламною." },
+                    { text: "Вони ніяк не пов’язані між собою", correct: false, reason: "У сучасному світі фронт, тил і кіберпростір тісно взаємопов’язані." }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // ГЕНЕРАТОРИ КОМПОНЕНТІВ
+        // =========================================================================
+        function renderPhishingInner() {
+            if (phishingFinished) {
+                return `
+                    <div class="bg-slate-900/90 p-6 rounded-2xl border-2 border-emerald-400 text-center pop-in">
+                        <div class="text-4xl mb-2">🛡️</div>
+                        <div class="text-xl md:text-2xl font-black text-emerald-300 mb-2">
+                            Перевірку завершено! Результат: ${phishingScore}/${phishingCases.length}
+                        </div>
+                        <p class="text-slate-300 mb-4">Тепер ти знаєш головні прийоми інтернет-шахраїв у Кіберпонеділок і зможеш захистити себе та рідних!</p>
+                        <button onclick="restartPhishing()" class="px-5 py-2.5 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-xl text-sm transition">
+                            🔄 Спробувати ще раз
+                        </button>
+                    </div>
+                `;
+            }
+
+            const item = phishingCases[phishingIndex];
+            return `
+                <div class="bg-slate-900/90 p-5 md:p-6 rounded-2xl border border-indigo-700 mb-5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-2">📩 ${item.sender}</div>
+                    <p class="text-base md:text-xl font-bold text-white leading-relaxed">${item.text}</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="answerPhishing(true)" class="px-6 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base md:text-lg rounded-2xl transition shadow-[0_4px_0_#065F46] active:translate-y-1 active:shadow-none">
+                        ✅ Це безпечно
+                    </button>
+                    <button onclick="answerPhishing(false)" class="px-6 py-4 bg-rose-600 hover:bg-rose-500 text-white font-black text-base md:text-lg rounded-2xl transition shadow-[0_4px_0_#9F1239] active:translate-y-1 active:shadow-none">
+                        🚨 Це фішинг / шахраї
+                    </button>
+                </div>
+
+                ${phishingLastFeedback ? `<div class="mt-4 p-4 rounded-xl bg-slate-800/90 border border-slate-600 text-sm md:text-base font-semibold text-amber-200 fade-in">${phishingLastFeedback}</div>` : ''}
+            `;
+        }
+
+        function renderDonationCard(id, header, text, isReal, feedbackText) {
+            const state = donationChecks[id];
+            const isAnswered = state !== null;
+            const isCorrect = state === true;
+
+            return `
+                <div class="bg-slate-800/90 p-5 rounded-2xl border-2 ${
+                    !isAnswered ? 'border-slate-700' : isCorrect ? 'border-emerald-400' : 'border-rose-400'
+                } transition">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 mb-1.5">${header}</div>
+                    <p class="text-sm md:text-base text-slate-100 font-medium mb-4 leading-relaxed">${text}</p>
+
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="checkDonation('${id}', true, ${isReal})"
+                            class="px-4 py-2.5 rounded-xl font-bold text-sm transition ${
+                                isAnswered && isReal ? 'bg-emerald-600 text-white' : 'bg-slate-700 hover:bg-emerald-600 text-white'
+                            }">
+                            ✅ Можна донатити
+                        </button>
+                        <button onclick="checkDonation('${id}', false, ${isReal})"
+                            class="px-4 py-2.5 rounded-xl font-bold text-sm transition ${
+                                isAnswered && !isReal ? 'bg-rose-600 text-white' : 'bg-slate-700 hover:bg-rose-600 text-white'
+                            }">
+                            🚩 Підозрілий збір
+                        </button>
+                    </div>
+
+                    ${isAnswered ? `
+                        <div class="mt-3 p-3 rounded-xl text-sm font-bold fade-in ${
+                            isCorrect ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/40' : 'bg-rose-950/80 text-rose-300 border border-rose-500/40'
+                        }">
+                            ${isCorrect ? '✅ ' : '❌ Не зовсім! '}${feedbackText}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function generateFactCard(id, title, body) {
+            return `
+                <div class="interactive-card bg-white border-2 border-blue-100 hover:border-blue-400 p-5 rounded-2xl text-left flex flex-col justify-between"
+                     onclick="document.getElementById('fact-${id}').classList.toggle('hidden')">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="text-lg font-black text-slate-800">${title}</div>
+                        <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">Читати</span>
+                    </div>
+                    <div id="fact-${id}" class="hidden text-sm md:text-base font-medium text-slate-700 bg-blue-50/60 p-3.5 rounded-xl mt-3 border border-blue-100 fade-in leading-relaxed">
+                        ${body}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRadarInner() {
+            if (radarFinished) {
+                return `
+                    <div class="bg-slate-800/90 p-6 rounded-2xl border-2 border-sky-400 text-center pop-in">
+                        <div class="text-4xl mb-2">📡</div>
+                        <div class="text-xl md:text-2xl font-black text-sky-300 mb-2">
+                            Радар перевірено! Результат: ${radarScore}/${radarCases.length}
+                        </div>
+                        <p class="text-slate-300 mb-4">Пам’ятай: інформаційна тиша — це теж допомога Збройним Силам України!</p>
+                        <button onclick="restartRadar()" class="px-5 py-2.5 bg-sky-700 hover:bg-sky-600 text-white font-bold rounded-xl text-sm transition">
+                            🔄 Пройти ще раз
+                        </button>
+                    </div>
+                `;
+            }
+
+            const item = radarCases[radarIndex];
+            return `
+                <div class="bg-slate-800/90 p-5 md:p-6 rounded-2xl border border-slate-700 mb-5 text-center min-h-[100px] flex items-center justify-center">
+                    <p class="text-lg md:text-xl font-bold text-white leading-relaxed">«${item.text}»</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="answerRadar(true)" class="px-6 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base md:text-lg rounded-2xl transition shadow-[0_4px_0_#065F46] active:translate-y-1 active:shadow-none">
+                        ✅ Можна публікувати
+                    </button>
+                    <button onclick="answerRadar(false)" class="px-6 py-4 bg-rose-600 hover:bg-rose-500 text-white font-black text-base md:text-lg rounded-2xl transition shadow-[0_4px_0_#9F1239] active:translate-y-1 active:shadow-none">
+                        🚫 Заборонено постити
+                    </button>
+                </div>
+
+                ${radarLastFeedback ? `<div class="mt-4 p-4 rounded-xl bg-slate-800 border border-sky-700 text-sm md:text-base font-semibold text-sky-200 fade-in">${radarLastFeedback}</div>` : ''}
+            `;
+        }
+
+        function generateQuizHTML(q) {
+            const saved = answeredQuizzes.get(q.id);
+            const btns = q.answers.map((ans, idx) => {
+                let btnClasses = "border-slate-100 hover:bg-blue-50 hover:border-blue-200 bg-white text-slate-800";
+                let disabledAttr = "";
+
+                if (saved) {
+                    disabledAttr = "disabled";
+                    if (idx === saved.selectedIdx) {
+                        btnClasses = ans.correct
+                            ? "bg-emerald-100 border-emerald-500 text-emerald-950"
+                            : "bg-rose-100 border-rose-500 text-rose-950";
+                    } else if (ans.correct) {
+                        btnClasses = "bg-emerald-50 border-emerald-400 text-emerald-900";
+                    } else {
+                        btnClasses = "bg-slate-50 border-slate-100 text-slate-400 opacity-55 cursor-not-allowed";
+                    }
+                }
+
+                return `
+                    <button ${disabledAttr} onclick="answerQuiz(${q.id}, ${idx})"
+                        class="text-left p-4 md:p-5 text-base md:text-lg font-bold border-2 rounded-2xl transition w-full shadow-sm mb-2.5 ${btnClasses}">
+                        ${ans.text}
+                    </button>
+                `;
+            }).join('');
+
+            const feedbackHTML = saved
+                ? `<div class="mt-3 text-base md:text-lg p-4 rounded-2xl border-2 fade-in ${
+                    saved.isCorrect
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    : 'bg-rose-50 border-rose-300 text-rose-900'
+                }">
+                    <b>${saved.isCorrect ? '✅ Правильно!' : '❌ Помилка!'}</b>
+                    <div class="text-sm md:text-base font-medium mt-1">${saved.reason}</div>
+                </div>`
+                : '';
+
+            return `
+                <div class="mb-7 border-2 border-slate-200 rounded-3xl overflow-hidden shadow-sm bg-white">
+                    <div class="bg-slate-50 p-4 md:p-5 border-b-2 border-slate-100">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-blue-600 mb-1">${q.title}</div>
+                        <p class="text-base md:text-xl text-slate-900 leading-relaxed font-bold">${q.desc}</p>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex flex-col">${btns}</div>
+                        ${feedbackHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // НАВІГАЦІЯ ТА РЕНДЕР
+        // =========================================================================
+        function initApp() {
+            renderNav();
+            renderContent(true);
+        }
+
+        function renderNav() {
+            const navContainer = document.getElementById('nav-container');
+            navContainer.innerHTML = blocks.map(block => {
+                const isActive = activeBlockId === block.id;
+                const allDone = block.challenges.length > 0 && block.challenges.every(c => completedChallenges.has(c));
+
+                return `
+                    <button onclick="navigate(${block.id})"
+                        class="flex items-center gap-3 text-left shrink-0 md:w-full px-3.5 py-2.5 md:px-4 md:py-3.5 rounded-2xl transition-all duration-200 border-2 ${
+                            isActive
+                            ? 'bg-blue-600 border-blue-600 text-white shadow-md'
+                            : 'bg-white border-transparent text-slate-700 hover:bg-blue-50 hover:border-blue-100'
+                        }">
+                        <span class="text-2xl shrink-0">${block.icon}</span>
+                        <div class="min-w-0 flex-grow">
+                            <div class="text-sm md:text-base font-black leading-tight whitespace-nowrap md:whitespace-normal">
+                                ${block.title}
+                            </div>
+                            <div class="text-xs font-medium ${isActive ? 'text-blue-100' : 'text-slate-400'} hidden md:block">
+                                ${block.subtitle}
+                            </div>
+                        </div>
+                        ${allDone ? `<span class="text-sm shrink-0" title="Усі челенджі блоку виконано">✅</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderContent(resetScroll = false) {
+            const contentArea = document.getElementById('content-area');
+            const prevScroll = contentArea.scrollTop;
+            const prevWinScroll = window.scrollY;
+            const block = blocks.find(b => b.id === activeBlockId);
+            contentArea.innerHTML = block.render();
+
+            // Якщо повернулися на 1 вкладку, відновлюємо візуал краш-тесту пароля
+            if (activeBlockId === 1 && savedPasswordInput) {
+                evaluatePassword(savedPasswordInput, true);
+            }
+
+            if (resetScroll) {
+                contentArea.scrollTop = 0;
+            } else {
+                // Прибираємо повторну анімацію появи, щоб контент не стрибав
+                const firstChild = contentArea.firstElementChild;
+                if (firstChild) {
+                    firstChild.classList.remove('fade-in');
+                }
+                contentArea.scrollTop = prevScroll;
+                window.scrollTo(0, prevWinScroll);
+                requestAnimationFrame(() => {
+                    contentArea.scrollTop = prevScroll;
+                    window.scrollTo(0, prevWinScroll);
+                });
+            }
+        }
+
+        function navigate(id) {
+            activeBlockId = id;
+            renderNav();
+            renderContent(true);
+        }
+
+        function resetAllAndRestart() {
+            score = 0;
+            completedChallenges.clear();
+            answeredQuizzes.clear();
+            savedPasswordInput = "";
+
+            phishingIndex = 0;
+            phishingScore = 0;
+            phishingFinished = false;
+            phishingLastFeedback = "";
+
+            donationChecks.d1 = null;
+            donationChecks.d2 = null;
+            donationChecks.d3 = null;
+
+            selectedParcelIds.clear();
+
+            radarIndex = 0;
+            radarScore = 0;
+            radarFinished = false;
+            radarLastFeedback = "";
+
+            currentScramble = "";
+            usedScrambleIndices = [];
+            scrambleSolved = false;
+
+            document.getElementById('score-display').innerText = '0';
+            document.getElementById('challenges-display').innerText = '0';
+            navigate(1);
+            showToast('🔄 Усі результати скинуто. Починаємо заново!', 'info');
+        }
+
+        // =========================================================================
+        // ЛОГІКА ЧЕЛЕНДЖІВ
+        // =========================================================================
+
+        // Челендж 1: Краш-тест пароля
+        function evaluatePassword(val, silent = false) {
+            savedPasswordInput = val;
+            const hasLen = val.length >= 10;
+            const hasUpper = /[A-ZА-ЯІЇЄҐ]/.test(val);
+            const hasLower = /[a-zа-яіїєґ]/.test(val);
+            const hasNum = /[0-9]/.test(val);
+            const hasSym = /[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9]/.test(val);
+
+            const criteria = [
+                { id: 'crit-len', ok: hasLen, text: 'Мінімум 10 символів' },
+                { id: 'crit-upper', ok: hasUpper, text: 'Великі літери (A–Z)' },
+                { id: 'crit-lower', ok: hasLower, text: 'Малі літери (a–z)' },
+                { id: 'crit-num', ok: hasNum, text: 'Цифри (0–9)' },
+                { id: 'crit-sym', ok: hasSym, text: 'Спецсимволи (! @ # $ % _ *)' }
+            ];
+
+            let passed = 0;
+            criteria.forEach(c => {
+                const el = document.getElementById(c.id);
+                if (!el) return;
+                if (c.ok) {
+                    passed++;
+                    el.className = `p-3 rounded-xl bg-emerald-900/60 border border-emerald-400 text-emerald-200 ${c.id === 'crit-sym' ? 'sm:col-span-2' : ''}`;
+                    el.innerText = `✅ ${c.text}`;
+                } else {
+                    el.className = `p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-400 ${c.id === 'crit-sym' ? 'sm:col-span-2' : ''}`;
+                    el.innerText = `⚪ ${c.text}`;
+                }
+            });
+
+            const bar = document.getElementById('pw-bar');
+            const level = document.getElementById('pw-level');
+            const time = document.getElementById('pw-time');
+            if (!bar) return;
+
+            const pct = val.length === 0 ? 0 : Math.min(100, passed * 20);
+            bar.style.width = `${pct}%`;
+
+            if (val.length === 0) {
+                bar.className = 'h-full bg-slate-600 transition-all duration-300';
+                level.innerText = 'Введи пароль для перевірки';
+                level.className = 'text-slate-400';
+                time.innerText = '';
+            } else if (passed <= 2) {
+                bar.className = 'h-full bg-rose-500 transition-all duration-300';
+                level.innerText = 'Слабкий пароль';
+                level.className = 'text-rose-400';
+                time.innerText = 'Злам: за кілька секунд';
+            } else if (passed <= 4) {
+                bar.className = 'h-full bg-amber-400 transition-all duration-300';
+                level.innerText = 'Середній захист';
+                level.className = 'text-amber-300';
+                time.innerText = 'Злам: за кілька днів';
+            } else {
+                bar.className = 'h-full bg-emerald-400 transition-all duration-300';
+                level.innerText = '🛡️ Незламний цифровий щит!';
+                level.className = 'text-emerald-300';
+                time.innerText = 'Злам: сотні років';
+
+                const badge = document.getElementById('c1-badge');
+                if (badge) {
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400';
+                    badge.innerText = '✅ Виконано';
+                }
+                if (!silent) {
+                    markChallengeComplete('c1', 'Краш-тест пароля');
+                }
+            }
+        }
+
+        // Челендж 2: Фішинг-детектор
+        function answerPhishing(userSaysSafe) {
+            if (phishingFinished) return;
+            const current = phishingCases[phishingIndex];
+            const isCorrect = current.isSafe === userSaysSafe;
+
+            if (isCorrect) {
+                phishingScore++;
+                phishingLastFeedback = `✅ Точно! ${current.explanation}`;
+            } else {
+                phishingLastFeedback = `❌ Обережно! ${current.explanation}`;
+            }
+
+            phishingIndex++;
+            if (phishingIndex >= phishingCases.length) {
+                phishingFinished = true;
+                markChallengeComplete('c2', 'Фішинг-детектор');
+            }
+            renderContent();
+        }
+
+        function restartPhishing() {
+            phishingIndex = 0;
+            phishingScore = 0;
+            phishingFinished = false;
+            phishingLastFeedback = "";
+            renderContent();
+        }
+
+        // Челендж 3: Детектор волонтерських зборів
+        function checkDonation(id, userSaysReal, actuallyReal) {
+            donationChecks[id] = (userSaysReal === actuallyReal);
+
+            const allChecked = Object.values(donationChecks).every(v => v !== null);
+            if (allChecked) {
+                markChallengeComplete('c3', 'Перевір благодійний збір');
+            }
+            renderContent();
+        }
+
+        // Челендж 4: Волонтерська посилка
+        function toggleParcelItem(itemId) {
+            const item = parcelItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (!item.useful) {
+                showToast(`⚠️ ${item.name}: ${item.note}`, 'warning');
+                return;
+            }
+
+            if (selectedParcelIds.has(itemId)) {
+                selectedParcelIds.delete(itemId);
+            } else {
+                selectedParcelIds.add(itemId);
+                showToast(`✅ Додано! ${item.note}`, 'info');
+            }
+
+            if (selectedParcelIds.size === 6) {
+                markChallengeComplete('c4', 'Волонтерська посилка');
+            }
+            renderContent();
+        }
+
+        // Челендж 5: Радар інфогігієни
+        function answerRadar(userSaysCanPost) {
+            if (radarFinished) return;
+            const current = radarCases[radarIndex];
+            const isCorrect = current.canPost === userSaysCanPost;
+
+            if (isCorrect) {
+                radarScore++;
+                radarLastFeedback = `✅ Правильно! ${current.reason}`;
+            } else {
+                radarLastFeedback = `❌ Помилка! ${current.reason}`;
+            }
+
+            radarIndex++;
+            if (radarIndex >= radarCases.length) {
+                radarFinished = true;
+                markChallengeComplete('c5', 'Радар інфогігієни');
+            }
+            renderContent();
+        }
+
+        function restartRadar() {
+            radarIndex = 0;
+            radarScore = 0;
+            radarFinished = false;
+            radarLastFeedback = "";
+            renderContent();
+        }
+
+        // Челендж 6: Слово-шифр (НЕЗЛАМНІСТЬ)
+        function clickScrambleLetter(idx, letter) {
+            if (scrambleSolved || usedScrambleIndices.includes(idx) || currentScramble.length >= targetWord.length) return;
+
+            currentScramble += letter;
+            usedScrambleIndices.push(idx);
+
+            if (currentScramble.length === targetWord.length) {
+                if (currentScramble === targetWord) {
+                    scrambleSolved = true;
+                    markChallengeComplete('c6', 'Код нашої перемоги');
+                }
+            }
+            renderContent();
+        }
+
+        function resetScramble() {
+            currentScramble = "";
+            usedScrambleIndices = [];
+            scrambleSolved = false;
+            renderContent();
+        }
+
+        // Челендж 7: Конструктор листівки
+        let selectedBadge = '🇺🇦';
+
+        function selectCardBadge(btn, badge) {
+            selectedBadge = badge;
+            document.querySelectorAll('.badge-opt').forEach(b => {
+                b.className = 'badge-opt text-2xl px-3.5 py-2 rounded-xl border-2 transition bg-slate-800 border-slate-700 hover:border-slate-500';
+            });
+            btn.className = 'badge-opt text-2xl px-3.5 py-2 rounded-xl border-2 transition bg-blue-600 border-yellow-400 scale-105';
+        }
+
+        function fillTemplate(text) {
+            const area = document.getElementById('card-text');
+            if (area) area.value = text;
+        }
+
+        function addPostcard() {
+            const recipientEl = document.getElementById('card-recipient');
+            const authorEl = document.getElementById('card-author');
+            const textEl = document.getElementById('card-text');
+
+            const text = textEl.value.trim();
+            if (!text) {
+                showToast('✍️ Напиши хоча б кілька слів побажання або обери шаблон!', 'warning');
+                return;
+            }
+
+            postcards.unshift({
+                recipient: recipientEl.value,
+                badge: selectedBadge,
+                author: authorEl.value.trim() || 'Учень класу',
+                text: text
+            });
+
+            markChallengeComplete('c7', 'Листівка підтримки');
+            renderContent();
+        }
+
+        // Логіка Вікторини
+        function answerQuiz(quizId, selectedIdx) {
+            if (answeredQuizzes.has(quizId)) return;
+
+            const question = quizData.find(q => q.id === quizId);
+            if (!question) return;
+
+            const chosen = question.answers[selectedIdx];
+            if (chosen.correct) {
+                score++;
+                document.getElementById('score-display').innerText = score;
+            }
+
+            answeredQuizzes.set(quizId, {
+                selectedIdx,
+                isCorrect: chosen.correct,
+                reason: chosen.reason
+            });
+
+            renderContent();
+        }
+
+        // Запуск додатку
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
